@@ -1,14 +1,11 @@
 #include "raylib.h"
+#include "Icons.h"
 #include <vector>
 
 const double WAIT_SECONDS = 0.1;
-const int SIM_HEIGHT = 1000;
-const int SETTINGS_HEIGHT = 50;
-const int SCREEN_HEIGHT = SETTINGS_HEIGHT + SIM_HEIGHT;
-const int SCREEN_WIDTH = 1500;
 const int TILE_SIZE = 25;
-const int GRID_WIDTH = (SCREEN_WIDTH/TILE_SIZE);
-const int GRID_HEIGHT = (SIM_HEIGHT/TILE_SIZE);
+const int GRID_WIDTH = (Icons::SCREEN_WIDTH/TILE_SIZE);
+const int GRID_HEIGHT = (Icons::SIM_HEIGHT/TILE_SIZE);
 std::vector<std::vector<bool>> alive(GRID_HEIGHT, std::vector<bool>(GRID_WIDTH, 0));
 std::vector<std::vector<Vector3>> temperature(GRID_HEIGHT, std::vector<Vector3>(GRID_WIDTH, {250, 0, 250}));
 
@@ -35,30 +32,22 @@ int main() {
     bool ACTIVE = false;
     bool DRAW = false;
     bool START = false;
-    const int ICON_SIZE = 30;
-    const int ICON_SPACING = (SETTINGS_HEIGHT - ICON_SIZE)/2;
-    const int ICON_BOUNDS = ICON_SIZE+ICON_SPACING*2;
 
-    InitWindow(SCREEN_WIDTH, SCREEN_HEIGHT, "Sim");
+    InitWindow(Icons::SCREEN_WIDTH, Icons::SCREEN_HEIGHT, "Sim");
     SetTargetFPS(60);
-
     while (!WindowShouldClose()) {
         if (!START) {
             BeginDrawing();
             ClearBackground(BLACK);
-            DrawText("Conway's Game of Life!", 180, 350, 100, WHITE);
-            DrawRectangle(650, 900, 200, 100, WHITE);
-            DrawText("Start", 680, 930, 50, BLACK);
-            if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)) {
-                Vector2 mousePos = GetMousePosition();
-                if (mousePos.x >= 650 && mousePos.x <= 850 && mousePos.y >= 900 && mousePos.y <= 1000) START = true;
-            }
+            Icons::drawTitle();
+            Icons::drawStart();
+            START = Icons::isStartPressed();
             EndDrawing();
         } else {
             BeginDrawing();
             ClearBackground(BLACK);
             if (ACTIVE) {
-                DrawRectangle(ICON_SPACING, ICON_SPACING + SIM_HEIGHT, ICON_SIZE, ICON_SIZE, WHITE);
+                Icons::drawPause();
                 std::vector<std::vector<bool>> next(GRID_HEIGHT, std::vector<bool>(GRID_WIDTH, 0));
 
                 for (int row = 0; row < GRID_HEIGHT; row++) {
@@ -69,14 +58,13 @@ int main() {
                 alive = next;
                 WaitTime(WAIT_SECONDS);
             } else {
-                DrawTriangle({ICON_SPACING, ICON_SPACING + SIM_HEIGHT}, {ICON_SPACING, ICON_SPACING + SIM_HEIGHT + ICON_SIZE}, {ICON_SPACING + ICON_SIZE, SIM_HEIGHT + SETTINGS_HEIGHT/2}, WHITE);
+                Icons::drawPlay();
             }
 
-            if (DRAW) DrawRectangle(ICON_SPACING + ICON_BOUNDS, ICON_SPACING + SIM_HEIGHT, ICON_SIZE, ICON_SIZE, WHITE);
-            else DrawRectangleLines(ICON_SPACING + ICON_BOUNDS, ICON_SPACING + SIM_HEIGHT, ICON_SIZE, ICON_SIZE, WHITE);
+            Icons::drawPen(DRAW);
 
-            for (int row = 0; row < SIM_HEIGHT; row += TILE_SIZE) {
-                for (int col = 0; col < SCREEN_WIDTH; col += TILE_SIZE) {
+            for (int row = 0; row < Icons::SIM_HEIGHT; row += TILE_SIZE) {
+                for (int col = 0; col < Icons::SCREEN_WIDTH; col += TILE_SIZE) {
                     if (alive[(row/TILE_SIZE)][(col/TILE_SIZE)]) {
                         int tile_R = temperature[(row/TILE_SIZE)][(col/TILE_SIZE)].x;
                         int tile_G = temperature[(row/TILE_SIZE)][(col/TILE_SIZE)].y;
@@ -116,14 +104,13 @@ int main() {
                 Vector2 mousePos = GetMousePosition();
                 const int gridX = (mousePos.x/TILE_SIZE);
                 const int gridY = (mousePos.y/TILE_SIZE);
-                if (!ACTIVE && mousePos.y <= SIM_HEIGHT && DRAW) alive[gridY][gridX] = 1;
-                else if (!ACTIVE && mousePos.y <= SIM_HEIGHT && !DRAW) alive[gridY][gridX] = 0;
+                if (!ACTIVE && mousePos.y <= Icons::SIM_HEIGHT && DRAW) alive[gridY][gridX] = 1;
+                else if (!ACTIVE && mousePos.y <= Icons::SIM_HEIGHT && !DRAW) alive[gridY][gridX] = 0;
             }
 
             if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
-                Vector2 mousePos = GetMousePosition();
-                if (mousePos.y > SIM_HEIGHT && mousePos.x < ICON_BOUNDS) ACTIVE = !ACTIVE;
-                else if (mousePos.y > SIM_HEIGHT && mousePos.x < ICON_BOUNDS*2) DRAW = !DRAW;
+                if (Icons::isPlayPressed()) ACTIVE = !ACTIVE;
+                else if (Icons::isPenPressed()) DRAW = !DRAW;
             }
             EndDrawing();
         }

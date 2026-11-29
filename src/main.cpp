@@ -33,7 +33,8 @@ bool checkStatus(Vector2 pos) {
 
 int main() {
     bool ACTIVE = false;
-    bool DRAW = true;
+    bool DRAW = false;
+    bool START = false;
     const int ICON_SIZE = 30;
     const int ICON_SPACING = (SETTINGS_HEIGHT - ICON_SIZE)/2;
     const int ICON_BOUNDS = ICON_SIZE+ICON_SPACING*2;
@@ -42,78 +43,90 @@ int main() {
     SetTargetFPS(60);
 
     while (!WindowShouldClose()) {
-        BeginDrawing();
-        ClearBackground(BLACK);
-
-        if (ACTIVE) {
-            DrawRectangle(ICON_SPACING, ICON_SPACING + SIM_HEIGHT, ICON_SIZE, ICON_SIZE, WHITE);
-            std::vector<std::vector<bool>> next(GRID_HEIGHT, std::vector<bool>(GRID_WIDTH, 0));
-
-            for (int row = 0; row < GRID_HEIGHT; row++) {
-                for (int col = 0; col < GRID_WIDTH; col++) {
-                    next[row][col] = checkStatus(Vector2{col, row});
-                }
+        if (!START) {
+            BeginDrawing();
+            ClearBackground(BLACK);
+            DrawText("Conway's Game of Life!", 180, 350, 100, WHITE);
+            DrawRectangle(650, 900, 200, 100, WHITE);
+            DrawText("Start", 680, 930, 50, BLACK);
+            if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)) {
+                Vector2 mousePos = GetMousePosition();
+                if (mousePos.x >= 650 && mousePos.x <= 850 && mousePos.y >= 900 && mousePos.y <= 1000) START = true;
             }
-            alive = next;
-            WaitTime(WAIT_SECONDS);
+            EndDrawing();
         } else {
-            DrawTriangle({ICON_SPACING, ICON_SPACING + SIM_HEIGHT}, {ICON_SPACING, ICON_SPACING + SIM_HEIGHT + ICON_SIZE}, {ICON_SPACING + ICON_SIZE, SIM_HEIGHT + SETTINGS_HEIGHT/2}, WHITE);
-        }
+            BeginDrawing();
+            ClearBackground(BLACK);
+            if (ACTIVE) {
+                DrawRectangle(ICON_SPACING, ICON_SPACING + SIM_HEIGHT, ICON_SIZE, ICON_SIZE, WHITE);
+                std::vector<std::vector<bool>> next(GRID_HEIGHT, std::vector<bool>(GRID_WIDTH, 0));
 
-        if (DRAW) DrawRectangle(ICON_SPACING + ICON_BOUNDS, ICON_SPACING + SIM_HEIGHT, ICON_SIZE, ICON_SIZE, WHITE);
-        else DrawRectangleLines(ICON_SPACING + ICON_BOUNDS, ICON_SPACING + SIM_HEIGHT, ICON_SIZE, ICON_SIZE, WHITE);
-
-        for (int row = 0; row < SIM_HEIGHT; row += TILE_SIZE) {
-            for (int col = 0; col < SCREEN_WIDTH; col += TILE_SIZE) {
-                if (alive[(row/TILE_SIZE)][(col/TILE_SIZE)]) {
-                    int tile_R = temperature[(row/TILE_SIZE)][(col/TILE_SIZE)].x;
-                    int tile_G = temperature[(row/TILE_SIZE)][(col/TILE_SIZE)].y;
-                    int tile_B = temperature[(row/TILE_SIZE)][(col/TILE_SIZE)].z;
-
-                    if (tile_R == 250 && tile_B == 250) {
-                        temperature[(row/TILE_SIZE)][(col/TILE_SIZE)].z = 0;
-                        tile_B = 0;
+                for (int row = 0; row < GRID_HEIGHT; row++) {
+                    for (int col = 0; col < GRID_WIDTH; col++) {
+                        next[row][col] = checkStatus(Vector2{col, row});
                     }
+                }
+                alive = next;
+                WaitTime(WAIT_SECONDS);
+            } else {
+                DrawTriangle({ICON_SPACING, ICON_SPACING + SIM_HEIGHT}, {ICON_SPACING, ICON_SPACING + SIM_HEIGHT + ICON_SIZE}, {ICON_SPACING + ICON_SIZE, SIM_HEIGHT + SETTINGS_HEIGHT/2}, WHITE);
+            }
 
-                    if (ACTIVE) {
-                        if (tile_R > 0) {
-                            temperature[(row/TILE_SIZE)][(col/TILE_SIZE)].x -= 10;
-                            tile_R -= 10;
+            if (DRAW) DrawRectangle(ICON_SPACING + ICON_BOUNDS, ICON_SPACING + SIM_HEIGHT, ICON_SIZE, ICON_SIZE, WHITE);
+            else DrawRectangleLines(ICON_SPACING + ICON_BOUNDS, ICON_SPACING + SIM_HEIGHT, ICON_SIZE, ICON_SIZE, WHITE);
+
+            for (int row = 0; row < SIM_HEIGHT; row += TILE_SIZE) {
+                for (int col = 0; col < SCREEN_WIDTH; col += TILE_SIZE) {
+                    if (alive[(row/TILE_SIZE)][(col/TILE_SIZE)]) {
+                        int tile_R = temperature[(row/TILE_SIZE)][(col/TILE_SIZE)].x;
+                        int tile_G = temperature[(row/TILE_SIZE)][(col/TILE_SIZE)].y;
+                        int tile_B = temperature[(row/TILE_SIZE)][(col/TILE_SIZE)].z;
+
+                        if (tile_R == 250 && tile_B == 250) {
+                            temperature[(row/TILE_SIZE)][(col/TILE_SIZE)].z = 0;
+                            tile_B = 0;
                         }
-                        if (tile_B < 250) {
-                            temperature[(row/TILE_SIZE)][(col/TILE_SIZE)].z += 10;
-                            tile_B += 10;
-                        }
-                    }
 
-                    Color tileTemperature = {tile_R, tile_G, tile_B, 255};
-                    DrawRectangle(col, row, TILE_SIZE, TILE_SIZE, tileTemperature);
-                } else {
-                    int tile_R = temperature[(row/TILE_SIZE)][(col/TILE_SIZE)].x;
-                    int tile_B = temperature[(row/TILE_SIZE)][(col/TILE_SIZE)].z;
-                    if (!(tile_R == 250 && tile_B == 250)) {
-                        temperature[(row/TILE_SIZE)][(col/TILE_SIZE)].x = 250;
-                        temperature[(row/TILE_SIZE)][(col/TILE_SIZE)].z = 250;
+                        if (ACTIVE) {
+                            if (tile_R > 0) {
+                                temperature[(row/TILE_SIZE)][(col/TILE_SIZE)].x -= 10;
+                                tile_R -= 10;
+                            }
+                            if (tile_B < 250) {
+                                temperature[(row/TILE_SIZE)][(col/TILE_SIZE)].z += 10;
+                                tile_B += 10;
+                            }
+                        }
+
+                        Color tileTemperature = {tile_R, tile_G, tile_B, 255};
+                        DrawRectangle(col, row, TILE_SIZE, TILE_SIZE, tileTemperature);
+                    } else {
+                        int tile_R = temperature[(row/TILE_SIZE)][(col/TILE_SIZE)].x;
+                        int tile_B = temperature[(row/TILE_SIZE)][(col/TILE_SIZE)].z;
+                        if (!(tile_R == 250 && tile_B == 250)) {
+                            temperature[(row/TILE_SIZE)][(col/TILE_SIZE)].x = 250;
+                            temperature[(row/TILE_SIZE)][(col/TILE_SIZE)].z = 250;
+                        }
+                        DrawRectangleLines(col, row, TILE_SIZE, TILE_SIZE, WHITE);
                     }
-                    DrawRectangleLines(col, row, TILE_SIZE, TILE_SIZE, WHITE);
                 }
             }
-        }
 
-        if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)) {
-            Vector2 mousePos = GetMousePosition();
-            const int gridX = (mousePos.x/TILE_SIZE);
-            const int gridY = (mousePos.y/TILE_SIZE);
-            if (!ACTIVE && mousePos.y <= SIM_HEIGHT && DRAW) alive[gridY][gridX] = 1;
-            else if (!ACTIVE && mousePos.y <= SIM_HEIGHT && !DRAW) alive[gridY][gridX] = 0;
-        }
+            if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)) {
+                Vector2 mousePos = GetMousePosition();
+                const int gridX = (mousePos.x/TILE_SIZE);
+                const int gridY = (mousePos.y/TILE_SIZE);
+                if (!ACTIVE && mousePos.y <= SIM_HEIGHT && DRAW) alive[gridY][gridX] = 1;
+                else if (!ACTIVE && mousePos.y <= SIM_HEIGHT && !DRAW) alive[gridY][gridX] = 0;
+            }
 
-        if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
-            Vector2 mousePos = GetMousePosition();
-            if (mousePos.y > SIM_HEIGHT && mousePos.x < ICON_BOUNDS) ACTIVE = !ACTIVE;
-            else if (mousePos.y > SIM_HEIGHT && mousePos.x < ICON_BOUNDS*2) DRAW = !DRAW;
+            if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
+                Vector2 mousePos = GetMousePosition();
+                if (mousePos.y > SIM_HEIGHT && mousePos.x < ICON_BOUNDS) ACTIVE = !ACTIVE;
+                else if (mousePos.y > SIM_HEIGHT && mousePos.x < ICON_BOUNDS*2) DRAW = !DRAW;
+            }
+            EndDrawing();
         }
-        EndDrawing();
     }
 
     CloseWindow();

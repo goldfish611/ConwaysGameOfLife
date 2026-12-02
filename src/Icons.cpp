@@ -26,6 +26,8 @@ void Icons::updateIcons() {
     PauseY = SIM_HEIGHT+SETTINGS_MARGIN;
 
     PenY = SIM_HEIGHT+SETTINGS_MARGIN;
+
+    ClearY = SIM_HEIGHT+SETTINGS_MARGIN;
 }
 
 //title
@@ -57,4 +59,15 @@ void Icons::drawPen(bool DRAW) {
 bool Icons::isPenPressed() {
     Vector2 mousePos = GetMousePosition();
     return (mousePos.x >= PenX && mousePos.x <= PenX+BUTTON_SIZE && mousePos.y >= PenY && mousePos.y <= PenY+BUTTON_SIZE);
+}
+
+//clear button
+void Icons::drawClear() {
+    DrawRectangleLines(ClearX, ClearY, BUTTON_SIZE, BUTTON_SIZE, WHITE);
+    DrawLine(ClearX, ClearY, ClearX+BUTTON_SIZE, ClearY+BUTTON_SIZE, WHITE);
+    DrawLine(ClearX+BUTTON_SIZE, ClearY, ClearX, ClearY+BUTTON_SIZE, WHITE);
+}
+bool Icons::isClearPressed() {
+    Vector2 mousePos = GetMousePosition();
+    return (mousePos.x >= ClearX && mousePos.x <= ClearX+BUTTON_SIZE && mousePos.y >= ClearY && mousePos.y <= ClearY+BUTTON_SIZE);
 }

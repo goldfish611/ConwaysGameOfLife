@@ -2,6 +2,7 @@
 #include "Icons.h"
 #include <vector>
 #include <iostream>
+#include <algorithm>
 
 bool checkStatus(Vector2 pos) {
     const int SURVIVE_LOWER_BOUND = 2;
@@ -63,6 +64,7 @@ int main() {
             }
 
             Icons::drawPen(DRAW);
+            Icons::drawClear();
 
             for (int row = 0; row < Icons::GRID_HEIGHT; row++) {
                 for (int col = 0; col < Icons::GRID_WIDTH; col++) {
@@ -112,6 +114,7 @@ int main() {
             if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
                 if (Icons::isPlayPressed()) ACTIVE = !ACTIVE;
                 else if (Icons::isPenPressed()) DRAW = !DRAW;
+                else if (Icons::isClearPressed()) Icons::alive = std::vector<std::vector<bool>>(Icons::GRID_HEIGHT, std::vector<bool>(Icons::GRID_WIDTH, 0));
             }
             EndDrawing();
         }

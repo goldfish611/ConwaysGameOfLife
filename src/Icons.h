@@ -71,6 +71,13 @@ public:
 
     static void drawPen(bool DRAW);
     static bool isPenPressed();
+
+    //clear button
+    inline static int ClearX = (BUTTON_BOUNDS*2)+SETTINGS_MARGIN;
+    inline static int ClearY = SIM_HEIGHT+SETTINGS_MARGIN;
+
+    static void drawClear();
+    static bool isClearPressed();
 };
 
 #endif

@@ -88,7 +88,7 @@ int main() {
                         }
 
                         Color tileTemperature = {tile_R, tile_G, tile_B, 255};
-                        DrawRectangle(col*Icons::TILE_SIZE, row*Icons::TILE_SIZE, Icons::TILE_SIZE, Icons::TILE_SIZE, tileTemperature);
+                        DrawRectangle(col*Icons::TILE_SIZE+((Icons::SCREEN_WIDTH-(Icons::GRID_WIDTH*Icons::TILE_SIZE))/2), row*Icons::TILE_SIZE, Icons::TILE_SIZE, Icons::TILE_SIZE, tileTemperature);
                     } else {
                         int tile_R = Icons::temperature[row][col].x;
                         int tile_B = Icons::temperature[row][col].z;
@@ -96,7 +96,7 @@ int main() {
                             Icons::temperature[row][col].x = 250;
                             Icons::temperature[row][col].z = 250;
                         }
-                        DrawRectangleLines(col*Icons::TILE_SIZE, row*Icons::TILE_SIZE, Icons::TILE_SIZE, Icons::TILE_SIZE, WHITE);
+                        DrawRectangleLines(col*Icons::TILE_SIZE+((Icons::SCREEN_WIDTH-(Icons::GRID_WIDTH*Icons::TILE_SIZE))/2), row*Icons::TILE_SIZE, Icons::TILE_SIZE, Icons::TILE_SIZE, WHITE);
                     }
                 }
             }

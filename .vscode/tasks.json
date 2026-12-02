@@ -7,7 +7,7 @@
             "args": [
                 "-fdiagnostics-color=always",
                 "-g",
-                "${file}",
+                "${fileDirname}\\*.cpp",
                 "-I", "C:/raylib/raylib/src",
                 "-L", "C:/raylib/raylib/src",
                 "-lraylib", "-lopengl32", "-lgdi32", "-lwinmm",

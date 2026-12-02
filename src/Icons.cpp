@@ -1,5 +1,32 @@
 #include "Icons.h"
 #include "raylib.h"
+#include <vector>
+
+//resize screen
+void Icons::updateIcons() {
+    SIM_HEIGHT = SCREEN_HEIGHT-SETTINGS_HEIGHT;
+
+    TitleX = (SCREEN_WIDTH/2)-570;
+
+    StartX = (SCREEN_WIDTH/2)-(StartWidth/2);
+    StartY = SCREEN_HEIGHT-150;
+    StartTextX = StartX+30;
+    StartTextY = StartY+30;
+
+    GRID_WIDTH = (Icons::SCREEN_WIDTH/TILE_SIZE);
+    GRID_HEIGHT = (Icons::SIM_HEIGHT/TILE_SIZE);
+
+    alive = std::vector<std::vector<bool>>(GRID_HEIGHT, std::vector<bool>(GRID_WIDTH, 0));
+    temperature = std::vector<std::vector<Vector3>>(GRID_HEIGHT, std::vector<Vector3>(GRID_WIDTH, {250, 0, 250}));
+
+    PlayY1 = SCREEN_HEIGHT-SETTINGS_MARGIN-BUTTON_SIZE;
+    PlayY2 = PlayY1+BUTTON_SIZE;
+    PlayY3 = PlayY1+(BUTTON_SIZE/2);
+
+    PauseY = SIM_HEIGHT+SETTINGS_MARGIN;
+
+    PenY = SIM_HEIGHT+SETTINGS_MARGIN;
+}
 
 //title
 void Icons::drawTitle() {DrawText(TitleText, TitleX, TitleY, TitleSize, WHITE);}
@@ -10,10 +37,8 @@ void Icons::drawStart() {
     DrawText(StartText, StartTextX, StartTextY, StartTextSize, BLACK);
 }
 bool Icons::isStartPressed() {
-    if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)) {
-        Vector2 mousePos = GetMousePosition();
-        return (mousePos.x >= StartX && mousePos.x <= StartX+StartWidth && mousePos.y >= StartY && mousePos.y <= StartY+StartHeight);
-    } else return false;
+    Vector2 mousePos = GetMousePosition();
+    return (mousePos.x >= StartX && mousePos.x <= StartX+StartWidth && mousePos.y >= StartY && mousePos.y <= StartY+StartHeight);
 }
 
 //play/pause button

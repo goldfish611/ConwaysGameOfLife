@@ -23,6 +23,43 @@ bool checkStatus(Vector2 pos) {
     else return (aliveNeighbors >= BIRTH_LOWER_BOUND && aliveNeighbors <= BIRTH_UPPER_BOUND);
 }
 
+Color updateTemperature(bool ACTIVE, int row, int col) {
+    if (Icons::alive[row][col]) {
+        int tile_R = Icons::temperature[row][col].x;
+        int tile_G = Icons::temperature[row][col].y;
+        int tile_B = Icons::temperature[row][col].z;
+
+        if (tile_R == 250 && tile_B == 250) {
+            Icons::temperature[row][col].z = 0;
+            tile_B = 0;
+        }
+
+        if (ACTIVE) {
+            if (tile_R > 0) {
+                Icons::temperature[row][col].x -= 25;
+                Icons::temperature[row][col].y += 25;
+                tile_R -= 25;
+                tile_G += 25;
+            } else if (tile_B < 250) {
+                Icons::temperature[row][col].z += 25;
+                Icons::temperature[row][col].y -= 25;
+                tile_G -= 25;
+                tile_B += 25;
+            }
+        }
+        return {tile_R, tile_G, tile_B, 255};
+    } else {
+        int tile_R = Icons::temperature[row][col].x;
+        int tile_B = Icons::temperature[row][col].z;
+        if (!(tile_R == 250 && tile_B == 250)) {
+            Icons::temperature[row][col].x = 250;
+            Icons::temperature[row][col].y = 0;
+            Icons::temperature[row][col].z = 250;
+        }
+        return WHITE;
+    }
+}
+
 int main() {
     bool ACTIVE = false;
     bool DRAW = false;
@@ -39,6 +76,7 @@ int main() {
             Icons::updateIcons();
         }
         if (!START) {
+            //title screen
             BeginDrawing();
             ClearBackground(BLACK);
             Icons::drawTitle();
@@ -48,6 +86,8 @@ int main() {
         } else {
             BeginDrawing();
             ClearBackground(BLACK);
+
+            //update evolution
             if (ACTIVE) {
                 Icons::drawPause();
                 std::vector<std::vector<bool>> next(Icons::GRID_HEIGHT, std::vector<bool>(Icons::GRID_WIDTH, 0));
@@ -66,43 +106,16 @@ int main() {
             Icons::drawPen(DRAW);
             Icons::drawClear();
 
+            //draw grid
             for (int row = 0; row < Icons::GRID_HEIGHT; row++) {
                 for (int col = 0; col < Icons::GRID_WIDTH; col++) {
-                    if (Icons::alive[row][col]) {
-                        int tile_R = Icons::temperature[row][col].x;
-                        int tile_G = Icons::temperature[row][col].y;
-                        int tile_B = Icons::temperature[row][col].z;
-
-                        if (tile_R == 250 && tile_B == 250) {
-                            Icons::temperature[row][col].z = 0;
-                            tile_B = 0;
-                        }
-
-                        if (ACTIVE) {
-                            if (tile_R > 0) {
-                                Icons::temperature[row][col].x -= 10;
-                                tile_R -= 10;
-                            }
-                            if (tile_B < 250) {
-                                Icons::temperature[row][col].z += 10;
-                                tile_B += 10;
-                            }
-                        }
-
-                        Color tileTemperature = {tile_R, tile_G, tile_B, 255};
-                        DrawRectangle(col*Icons::TILE_SIZE+((Icons::SCREEN_WIDTH-(Icons::GRID_WIDTH*Icons::TILE_SIZE))/2), row*Icons::TILE_SIZE, Icons::TILE_SIZE, Icons::TILE_SIZE, tileTemperature);
-                    } else {
-                        int tile_R = Icons::temperature[row][col].x;
-                        int tile_B = Icons::temperature[row][col].z;
-                        if (!(tile_R == 250 && tile_B == 250)) {
-                            Icons::temperature[row][col].x = 250;
-                            Icons::temperature[row][col].z = 250;
-                        }
-                        DrawRectangleLines(col*Icons::TILE_SIZE+((Icons::SCREEN_WIDTH-(Icons::GRID_WIDTH*Icons::TILE_SIZE))/2), row*Icons::TILE_SIZE, Icons::TILE_SIZE, Icons::TILE_SIZE, WHITE);
-                    }
+                    Color tileTemperature = updateTemperature(ACTIVE, row, col);
+                    if (Icons::alive[row][col]) DrawRectangle(col*Icons::TILE_SIZE+((Icons::SCREEN_WIDTH-(Icons::GRID_WIDTH*Icons::TILE_SIZE))/2), row*Icons::TILE_SIZE, Icons::TILE_SIZE, Icons::TILE_SIZE, tileTemperature);
+                    else DrawRectangleLines(col*Icons::TILE_SIZE+((Icons::SCREEN_WIDTH-(Icons::GRID_WIDTH*Icons::TILE_SIZE))/2), row*Icons::TILE_SIZE, Icons::TILE_SIZE, Icons::TILE_SIZE, tileTemperature);
                 }
             }
 
+            //draw
             if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)) {
                 Vector2 mousePos = GetMousePosition();
                 const int gridX = (mousePos.x/Icons::TILE_SIZE);
@@ -111,6 +124,7 @@ int main() {
                 else if (!ACTIVE && mousePos.y <= Icons::SIM_HEIGHT && !DRAW) Icons::alive[gridY][gridX] = 0;
             }
 
+            //settings check
             if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
                 if (Icons::isPlayPressed()) ACTIVE = !ACTIVE;
                 else if (Icons::isPenPressed()) DRAW = !DRAW;

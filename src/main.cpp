@@ -35,16 +35,18 @@ Color updateTemperature(bool ACTIVE, int row, int col) {
         }
 
         if (ACTIVE) {
-            if (tile_R > 0) {
-                Icons::temperature[row][col].x -= 25;
+            if (tile_R == 250 && tile_G < 250) {
                 Icons::temperature[row][col].y += 25;
-                tile_R -= 25;
                 tile_G += 25;
-            } else if (tile_B < 250) {
+            } else if (tile_R > 0 && tile_G == 250) {
+                Icons::temperature[row][col].x -= 25;
+                tile_R -= 25;
+            } else if (tile_B < 250 && tile_G == 250) {
                 Icons::temperature[row][col].z += 25;
+                tile_B += 25;
+            } else if (tile_B == 250 && tile_G > 0) {
                 Icons::temperature[row][col].y -= 25;
                 tile_G -= 25;
-                tile_B += 25;
             }
         }
         return {tile_R, tile_G, tile_B, 255};

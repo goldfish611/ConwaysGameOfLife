@@ -35,6 +35,7 @@ void Icons::updateIcons() {
     sliderX = SCREEN_WIDTH-SETTINGS_MARGIN-sliderLen;
     sliderMarkY = sliderY-10;
     sliderMarkSpacing = sliderLen/9;
+    birthSliderX = sliderX-sliderLen-SETTINGS_MARGIN;
 }
 
 //title
@@ -79,8 +80,8 @@ bool Icons::isClearPressed() {
     return (mousePos.x >= ClearX && mousePos.x <= ClearX+BUTTON_SIZE && mousePos.y >= ClearY && mousePos.y <= ClearY+BUTTON_SIZE);
 }
 
-//birth/death slider
-void Icons::drawBirthSlider() {
+//survival slider
+void Icons::drawSlider() {
     DrawLine(sliderX, sliderY, sliderX+sliderLen, sliderY, WHITE);
     for (int i = 0; i <= 9; i++) {
         DrawLine(sliderX+(i*sliderMarkSpacing), sliderMarkY, sliderX+(i*sliderMarkSpacing), sliderMarkY+sliderMarkLen, WHITE);
@@ -88,6 +89,14 @@ void Icons::drawBirthSlider() {
     DrawCircle(sliderX+(sliderMarkSpacing*minS), sliderY, sliderCircleR, BLUE);
     DrawCircle(sliderX+(sliderMarkSpacing*maxS), sliderY, sliderCircleR, BLUE);
     DrawLine(sliderX+(sliderMarkSpacing*minS), sliderY, sliderX+(sliderMarkSpacing*maxS), sliderY, BLUE);
+
+    DrawLine(birthSliderX, sliderY, birthSliderX+sliderLen, sliderY, WHITE);
+    for (int i = 0; i <= 9; i++) {
+        DrawLine(birthSliderX+(i*sliderMarkSpacing), sliderMarkY, birthSliderX+(i*sliderMarkSpacing), sliderMarkY+sliderMarkLen, WHITE);
+    }
+    DrawCircle(birthSliderX+(sliderMarkSpacing*minB), sliderY, sliderCircleR, GREEN);
+    DrawCircle(birthSliderX+(sliderMarkSpacing*maxB), sliderY, sliderCircleR, GREEN);
+    DrawLine(birthSliderX+(sliderMarkSpacing*minB), sliderY, birthSliderX+(sliderMarkSpacing*maxB), sliderY, GREEN);
 }
 void Icons::dragSlider(int t) {
     Vector2 mousepos = GetMousePosition();
@@ -97,13 +106,30 @@ void Icons::dragSlider(int t) {
     } else if (t == 2) {
         int x = std::round((mousepos.x-sliderX)/sliderMarkSpacing);
         if (x >= minS && x >= 0 && x <= 9) maxS = x;
+    } else if (t == 3) {
+        int x = std::round((mousepos.x-birthSliderX)/sliderMarkSpacing);
+        if (x <= maxB && x >= 0 && x <= 9) minB = x;
+    } else if (t == 4) {
+        int x = std::round((mousepos.x-birthSliderX)/sliderMarkSpacing);
+        if (x >= minB && x >= 0 && x <= 9) maxB = x;
     }
 }
-bool Icons::birthMin() {
+
+bool Icons::surviveMin() {
     Vector2 mousepos = GetMousePosition();
     return (mousepos.y > SCREEN_HEIGHT-SETTINGS_HEIGHT && mousepos.x > sliderX+(minS*sliderMarkSpacing)-(sliderMarkSpacing) && mousepos.x < sliderX+(minS*sliderMarkSpacing)+(sliderMarkSpacing));
 }
-bool Icons::birthMax() {
+bool Icons::surviveMax() {
     Vector2 mousepos = GetMousePosition();
     return (mousepos.y > SCREEN_HEIGHT-SETTINGS_HEIGHT && mousepos.x > sliderX+(maxS*sliderMarkSpacing)-(sliderMarkSpacing) && mousepos.x < sliderX+(maxS*sliderMarkSpacing)+(sliderMarkSpacing));
+}
+
+//birth slider
+bool Icons::birthMin() {
+    Vector2 mousepos = GetMousePosition();
+    return (mousepos.y > SCREEN_HEIGHT-SETTINGS_HEIGHT && mousepos.x > birthSliderX+(minB*sliderMarkSpacing)-(sliderMarkSpacing) && mousepos.x < birthSliderX+(minB*sliderMarkSpacing)+(sliderMarkSpacing));
+}
+bool Icons::birthMax() {
+    Vector2 mousepos = GetMousePosition();
+    return (mousepos.y > SCREEN_HEIGHT-SETTINGS_HEIGHT && mousepos.x > birthSliderX+(maxB*sliderMarkSpacing)-(sliderMarkSpacing) && mousepos.x < birthSliderX+(maxB*sliderMarkSpacing)+(sliderMarkSpacing));
 }

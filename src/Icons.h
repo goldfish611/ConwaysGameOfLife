@@ -90,8 +90,16 @@ public:
     inline static int minS = 2;
     inline static int maxS = 3;
 
-    static void drawBirthSlider();
+    static void drawSlider();
     static void dragSlider(int t);
+    static bool surviveMin();
+    static bool surviveMax();
+
+    //birth range
+    inline static int birthSliderX = sliderX-sliderLen-BUTTON_SIZE;
+    inline static int minB = 3;
+    inline static int maxB = 3;
+
     static bool birthMin();
     static bool birthMax();
 }; 

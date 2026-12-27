@@ -5,8 +5,6 @@
 #include <algorithm>
 
 bool checkStatus(Vector2 pos) {
-    const int BIRTH_LOWER_BOUND = 3;
-    const int BIRTH_UPPER_BOUND = 3;
     const int dy[8] = {1, 1, 1, 0, 0, -1, -1, -1};
     const int dx[8] = {-1, 0, 1, -1, 1, -1, 0, 1};
     int aliveNeighbors = 0;
@@ -18,7 +16,7 @@ bool checkStatus(Vector2 pos) {
         }
     }
     if (Icons::alive[pos.y][pos.x]) return (aliveNeighbors >= Icons::minS && aliveNeighbors <= Icons::maxS);
-    else return (aliveNeighbors >= BIRTH_LOWER_BOUND && aliveNeighbors <= BIRTH_UPPER_BOUND);
+    else return (aliveNeighbors >= Icons::minB && aliveNeighbors <= Icons::maxB);
 }
 
 Color updateTemperature(bool ACTIVE, int row, int col) {
@@ -105,7 +103,7 @@ int main() {
 
             Icons::drawPen(DRAW);
             Icons::drawClear();
-            Icons::drawBirthSlider();
+            Icons::drawSlider();
 
             //draw grid
             for (int row = 0; row < Icons::GRID_HEIGHT; row++) {
@@ -130,8 +128,10 @@ int main() {
                 if (Icons::isPlayPressed()) ACTIVE = !ACTIVE;
                 else if (Icons::isPenPressed()) DRAW = !DRAW;
                 else if (Icons::isClearPressed()) Icons::alive = std::vector<std::vector<bool>>(Icons::GRID_HEIGHT, std::vector<bool>(Icons::GRID_WIDTH, 0));
-                else if (Icons::birthMin()) Icons::dragSlider(1);
-                else if (Icons::birthMax()) Icons::dragSlider(2);
+                else if (Icons::surviveMin()) Icons::dragSlider(1);
+                else if (Icons::surviveMax()) Icons::dragSlider(2);
+                else if (Icons::birthMin()) Icons::dragSlider(3);
+                else if (Icons::birthMax()) Icons::dragSlider(4);
             }
             EndDrawing();
         }

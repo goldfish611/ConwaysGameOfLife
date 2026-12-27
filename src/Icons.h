@@ -78,6 +78,22 @@ public:
 
     static void drawClear();
     static bool isClearPressed();
-};
+
+    //survival range
+    inline static int sliderLen = 270;
+    inline static int sliderY = SIM_HEIGHT+(SETTINGS_HEIGHT/2);
+    inline static int sliderX = SCREEN_WIDTH-SETTINGS_MARGIN-sliderLen;
+    inline static int sliderMarkY = sliderY-10;
+    inline static int sliderMarkLen = 20;
+    inline static int sliderMarkSpacing = sliderLen/9;
+    inline static int sliderCircleR = 5;
+    inline static int minS = 2;
+    inline static int maxS = 3;
+
+    static void drawBirthSlider();
+    static void dragSlider(int t);
+    static bool birthMin();
+    static bool birthMax();
+}; 
 
 #endif

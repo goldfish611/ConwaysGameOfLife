@@ -1,6 +1,8 @@
 #include "Icons.h"
 #include "raylib.h"
 #include <vector>
+#include <iostream>
+#include <cmath>
 
 //resize screen
 void Icons::updateIcons() {
@@ -28,6 +30,11 @@ void Icons::updateIcons() {
     PenY = SIM_HEIGHT+SETTINGS_MARGIN;
 
     ClearY = SIM_HEIGHT+SETTINGS_MARGIN;
+
+    sliderY = SIM_HEIGHT+(SETTINGS_HEIGHT/2);
+    sliderX = SCREEN_WIDTH-SETTINGS_MARGIN-sliderLen;
+    sliderMarkY = sliderY-10;
+    sliderMarkSpacing = sliderLen/9;
 }
 
 //title
@@ -70,4 +77,33 @@ void Icons::drawClear() {
 bool Icons::isClearPressed() {
     Vector2 mousePos = GetMousePosition();
     return (mousePos.x >= ClearX && mousePos.x <= ClearX+BUTTON_SIZE && mousePos.y >= ClearY && mousePos.y <= ClearY+BUTTON_SIZE);
+}
+
+//birth/death slider
+void Icons::drawBirthSlider() {
+    DrawLine(sliderX, sliderY, sliderX+sliderLen, sliderY, WHITE);
+    for (int i = 0; i <= 9; i++) {
+        DrawLine(sliderX+(i*sliderMarkSpacing), sliderMarkY, sliderX+(i*sliderMarkSpacing), sliderMarkY+sliderMarkLen, WHITE);
+    }
+    DrawCircle(sliderX+(sliderMarkSpacing*minS), sliderY, sliderCircleR, BLUE);
+    DrawCircle(sliderX+(sliderMarkSpacing*maxS), sliderY, sliderCircleR, BLUE);
+    DrawLine(sliderX+(sliderMarkSpacing*minS), sliderY, sliderX+(sliderMarkSpacing*maxS), sliderY, BLUE);
+}
+void Icons::dragSlider(int t) {
+    Vector2 mousepos = GetMousePosition();
+    if (t == 1) {
+        int x = std::round((mousepos.x-sliderX)/sliderMarkSpacing);
+        if (x <= maxS && x >= 0 && x <= 9) minS = x;
+    } else if (t == 2) {
+        int x = std::round((mousepos.x-sliderX)/sliderMarkSpacing);
+        if (x >= minS && x >= 0 && x <= 9) maxS = x;
+    }
+}
+bool Icons::birthMin() {
+    Vector2 mousepos = GetMousePosition();
+    return (mousepos.y > SCREEN_HEIGHT-SETTINGS_HEIGHT && mousepos.x > sliderX+(minS*sliderMarkSpacing)-(sliderMarkSpacing) && mousepos.x < sliderX+(minS*sliderMarkSpacing)+(sliderMarkSpacing));
+}
+bool Icons::birthMax() {
+    Vector2 mousepos = GetMousePosition();
+    return (mousepos.y > SCREEN_HEIGHT-SETTINGS_HEIGHT && mousepos.x > sliderX+(maxS*sliderMarkSpacing)-(sliderMarkSpacing) && mousepos.x < sliderX+(maxS*sliderMarkSpacing)+(sliderMarkSpacing));
 }

@@ -7,8 +7,8 @@
 class Icons {
 public:
     //screen
-    inline static int SCREEN_HEIGHT = 1050;
-    inline static int SCREEN_WIDTH = 1500;
+    inline static int SCREEN_HEIGHT = 500;
+    inline static int SCREEN_WIDTH = 1250;
     inline static int SETTINGS_HEIGHT = 50;
     inline static int SIM_HEIGHT = SCREEN_HEIGHT-SETTINGS_HEIGHT;
 
@@ -18,7 +18,7 @@ public:
     //title
     inline static const char * TitleText = "Conway's Game of Life!";
     inline static int TitleX = (SCREEN_WIDTH/2)-570;
-    inline static const int TitleY = 350;
+    inline static int TitleY = (SCREEN_HEIGHT/2)-100;
     inline static const int TitleSize = 100;
 
     static void drawTitle();

@@ -5,14 +5,21 @@
             "label": "C/C++: g++.exe build active file",
             "command": "C:\\raylib\\w64devkit\\bin\\g++.exe",
             "args": [
-                "-fdiagnostics-color=always",
-                "-g",
-                "${fileDirname}\\*.cpp",
+                "-o",
+                "${workspaceFolder}/build/ConwaysGame.exe",
+                "${workspaceFolder}/src/*.cpp",
+                "-O2",
+                "-Wall",
+                "-mwindows",
                 "-I", "C:/raylib/raylib/src",
                 "-L", "C:/raylib/raylib/src",
-                "-lraylib", "-lopengl32", "-lgdi32", "-lwinmm",
-                "-o",
-                "${fileDirname}\\build\\${fileBasenameNoExtension}.exe"
+                "-lraylib",
+                "-lopengl32",
+                "-lgdi32",
+                "-lwinmm",
+                "-static",
+                "-static-libgcc",
+                "-static-libstdc++"
             ],
             "options": {
                 "cwd": "${fileDirname}"

@@ -9,6 +9,7 @@ void Icons::updateIcons() {
     SIM_HEIGHT = SCREEN_HEIGHT-SETTINGS_HEIGHT;
 
     TitleX = (SCREEN_WIDTH/2)-570;
+    TitleY = (SCREEN_HEIGHT/2)-100;
 
     StartX = (SCREEN_WIDTH/2)-(StartWidth/2);
     StartY = SCREEN_HEIGHT-150;
